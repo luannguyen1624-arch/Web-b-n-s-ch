@@ -1,1 +1,1 @@
-# Web-b-n-s-ch
+# Giao diện đăng nhập - Nhà Sách Truyện\n\nGiao diện frontend đơn giản, tiếng Việt, dùng HTML, CSS và JavaScript thuần.\n\n## Chạy project\n1. Giải nén file ZIP.\n2. Mở thư mục bằng VS Code.\n3. Mở `index.html` bằng trình duyệt hoặc dùng extension Live Server.\n\nLưu ý: Đây mới là giao diện và kiểm tra dữ liệu nhập cơ bản; chưa kết nối backend/database nên chưa xác thực tài khoản thật.\n

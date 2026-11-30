@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập | Nhà Sách Truyện</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="index.html"><span class="logo-icon">📚</span> Nhà Sách <b>Truyện</b></a>
+    <a class="back-link" href="#">Về trang chủ</a>
+  </header>
+
+  <main class="login-area">
+    <section class="intro">
+      <span class="small-label">CHÀO MỪNG BẠN ĐẾN VỚI</span>
+      <h1>Thế giới truyện<br><span>đầy màu sắc</span></h1>
+      <p>Tìm đọc những bộ truyện yêu thích, khám phá sách mới và đặt mua dễ dàng ngay tại đây.</p>
+      <div class="intro-note"><span>♡</span> Đọc truyện mỗi ngày, thêm niềm vui mỗi ngày.</div>
+    </section>
+
+    <section class="login-card">
+      <div class="card-heading">
+        <h2>Đăng nhập</h2>
+        <p>Vui lòng nhập thông tin tài khoản của bạn.</p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="Nhập địa chỉ email" autocomplete="email">
+          <small class="error" id="emailError"></small>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mật khẩu</label>
+          <div class="password-box">
+            <input id="password" name="password" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password">
+            <button type="button" id="togglePassword">Hiện</button>
+          </div>
+          <small class="error" id="passwordError"></small>
+        </div>
+
+        <div class="form-options">
+          <label class="remember"><input type="checkbox" id="remember"> Ghi nhớ đăng nhập</label>
+          <a href="#" id="forgotLink">Quên mật khẩu?</a>
+        </div>
+
+        <button class="login-button" type="submit">Đăng nhập</button>
+        <p class="message" id="formMessage" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="divider"><span>Chưa có tài khoản?</span></div>
+      <a class="register-button" href="#" id="signupLink">Đăng ký tài khoản</a>
+    </section>
+  </main>
+
+  <footer>© 2026 Nhà Sách Truyện. Website bán truyện tranh và sách.</footer>
+  <script src="js/main.js"></script>
+</body>
+</html>
