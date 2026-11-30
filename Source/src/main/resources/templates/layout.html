@@ -1,0 +1,32 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java6 Shop</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-mark">J6</span>Java6 Shop</a>
+    <nav class="primary-nav">
+      <a class="nav-link" href="/">Sản phẩm</a>
+      <a class="nav-link" href="/cart">Giỏ hàng <span class="count num" id="cartCount">0</span></a>
+      <a class="nav-link" href="/order/my" sec:authorize="isAuthenticated()">Đơn hàng</a>
+      <a class="nav-link" href="/account/profile" sec:authorize="isAuthenticated()">Tài khoản</a>
+      <a class="nav-link" href="/admin/products" sec:authorize="hasRole('ADMIN')">Quản trị</a>
+    </nav>
+    <div class="nav-meta">
+      <span class="account-email num" sec:authorize="isAuthenticated()" sec:authentication="name"></span>
+      <a class="btn btn-quiet btn-sm" href="/login" sec:authorize="!isAuthenticated()">Đăng nhập</a>
+      <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+        <button class="btn btn-quiet btn-sm">Đăng xuất</button>
+      </form>
+    </div>
+  </div>
+</header>
+<main class="page" th:fragment="content"><!-- content --></main>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="/js/cart.js"></script>
+</body>
+</html>

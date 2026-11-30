@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="Ảnh sản phẩm">
+  <rect width="600" height="400" fill="#efe9df"/>
+  <g fill="none" stroke="#1f1b16" stroke-opacity=".28" stroke-width="2">
+    <rect x="146" y="104" width="308" height="192" rx="14"/>
+    <rect x="162" y="120" width="276" height="160" rx="8"/>
+    <path d="M146 316h308M266 336h68"/>
+    <circle cx="300" cy="200" r="34"/>
+    <path d="M300 166v68M266 200h68"/>
+  </g>
+  <text x="300" y="372" text-anchor="middle" font-family="monospace" font-size="14" fill="#7b7266">J6 / PRODUCT</text>
+</svg>

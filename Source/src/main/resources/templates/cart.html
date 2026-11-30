@@ -1,0 +1,83 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giỏ hàng — Java6 Shop</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-mark">J6</span>Java6 Shop</a>
+    <nav class="primary-nav">
+      <a class="nav-link" href="/">Sản phẩm</a>
+      <a class="nav-link is-active" href="/cart">Giỏ hàng <span class="count num" id="cartCount">0</span></a>
+      <a class="nav-link" href="/order/my" sec:authorize="isAuthenticated()">Đơn hàng</a>
+      <a class="nav-link" href="/account/profile" sec:authorize="isAuthenticated()">Tài khoản</a>
+      <a class="nav-link" href="/admin/products" sec:authorize="hasRole('ADMIN')">Quản trị</a>
+    </nav>
+    <div class="nav-meta">
+      <span class="account-email num" sec:authorize="isAuthenticated()" sec:authentication="name"></span>
+      <a class="btn btn-quiet btn-sm" href="/login" sec:authorize="!isAuthenticated()">Đăng nhập</a>
+      <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+        <button class="btn btn-quiet btn-sm">Đăng xuất</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<main class="page" id="cartApp">
+  <h1 class="page-title">Giỏ hàng</h1>
+  <p class="page-sub">Kiểm tra số lượng trước khi đặt hàng.</p>
+
+  <div class="table-wrap" v-if="items.length">
+    <table class="table">
+      <thead>
+        <tr><th>Sản phẩm</th><th class="num">Giá</th><th>Số lượng</th><th class="num">Thành tiền</th><th></th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="(it,i) in items" :key="it.productId">
+          <td>
+            <div class="row">
+              <img :src="it.image" alt="" onerror="this.src='/images/fallback.svg'" style="width:64px;height:44px;object-fit:cover;border-radius:6px">
+              <span>{{it.name}}</span>
+            </div>
+          </td>
+          <td class="num">{{fmt(it.price)}}</td>
+          <td><input class="input num" style="width:84px;min-height:32px" type="number" min="1" v-model.number="it.quantity" @change="save()" :aria-label="'Số lượng ' + it.name"></td>
+          <td class="num">{{fmt(it.price*it.quantity)}}</td>
+          <td><div class="cell-actions"><button class="btn btn-danger btn-sm" @click="remove(i)">Xóa</button></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty" v-else>Chưa có sản phẩm trong giỏ hàng.</div>
+
+  <section class="panel" style="margin-top:24px;max-width:420px" v-if="items.length">
+    <div class="summary-total">
+      <span class="muted">Tổng cộng</span>
+      <strong>{{fmt(total)}}</strong>
+    </div>
+    <div class="form-actions">
+      <a href="/order/checkout" class="btn btn-accent">Đặt hàng</a>
+      <a href="/" class="btn btn-secondary">Tiếp tục mua</a>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="/js/cart.js"></script>
+<script>
+Vue.createApp({
+  data(){ return { items: getCart() } },
+  computed:{ total(){ return this.items.reduce((s,i)=>s+i.price*i.quantity,0) } },
+  methods:{
+    fmt(n){ return new Intl.NumberFormat('vi-VN').format(n)+' đ' },
+    save(){ saveCart(this.items); renderCartCount(); },
+    remove(i){ this.items.splice(i,1); this.save(); }
+  }
+}).mount('#cartApp');
+</script>
+</body>
+</html>

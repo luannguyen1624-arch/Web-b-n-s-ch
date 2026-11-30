@@ -1,0 +1,50 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${product != null ? product.name + ' — Java6 Shop' : 'Sản phẩm — Java6 Shop'}"></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-mark">J6</span>Java6 Shop</a>
+    <nav class="primary-nav">
+      <a class="nav-link" href="/">Sản phẩm</a>
+      <a class="nav-link is-active" href="/cart">Giỏ hàng <span class="count num" id="cartCount">0</span></a>
+      <a class="nav-link" href="/order/my" sec:authorize="isAuthenticated()">Đơn hàng</a>
+      <a class="nav-link" href="/account/profile" sec:authorize="isAuthenticated()">Tài khoản</a>
+      <a class="nav-link" href="/admin/products" sec:authorize="hasRole('ADMIN')">Quản trị</a>
+    </nav>
+    <div class="nav-meta">
+      <span class="account-email num" sec:authorize="isAuthenticated()" sec:authentication="name"></span>
+      <a class="btn btn-quiet btn-sm" href="/login" sec:authorize="!isAuthenticated()">Đăng nhập</a>
+      <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+        <button class="btn btn-quiet btn-sm">Đăng xuất</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<main class="page" th:if="${product != null}">
+  <div class="detail">
+    <div class="detail-media">
+      <img th:src="${product.image}" th:alt="${product.name}" onerror="this.src='/images/fallback.svg'">
+    </div>
+    <div class="detail-info">
+      <p class="detail-meta num" th:text="${product.category != null ? #strings.trim(product.category.id) : ''}"></p>
+      <h1 th:text="${product.name}"></h1>
+      <p class="detail-meta" th:text="${product.category != null ? product.category.name : ''}"></p>
+      <div class="detail-price num" th:text="${#numbers.formatDecimal(product.price,0,'COMMA',0,'POINT')} + ' đ'"></div>
+      <p class="prose" th:text="${product.description}"></p>
+      <div class="detail-actions">
+        <button class="btn btn-accent" th:attr="onclick=|addToCart(${product.id},'${product.name}',${product.price},'${product.image}')|">Thêm vào giỏ</button>
+        <a href="/" class="btn btn-secondary">Về sản phẩm</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="/js/cart.js"></script>
+</body>
+</html>

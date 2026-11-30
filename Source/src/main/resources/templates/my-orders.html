@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đơn hàng của tôi — Java6 Shop</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-mark">J6</span>Java6 Shop</a>
+    <nav class="primary-nav">
+      <a class="nav-link" href="/">Sản phẩm</a>
+      <a class="nav-link" href="/cart">Giỏ hàng <span class="count num" id="cartCount">0</span></a>
+      <a class="nav-link is-active" href="/order/my">Đơn hàng</a>
+      <a class="nav-link" href="/account/profile" sec:authorize="isAuthenticated()">Tài khoản</a>
+      <a class="nav-link" href="/admin/products" sec:authorize="hasRole('ADMIN')">Quản trị</a>
+    </nav>
+    <div class="nav-meta">
+      <span class="account-email num" sec:authorize="isAuthenticated()" sec:authentication="name"></span>
+      <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+        <button class="btn btn-quiet btn-sm">Đăng xuất</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<main class="page" id="app">
+  <h1 class="page-title">Đơn hàng của tôi</h1>
+  <p class="page-sub">Lịch sử đặt hàng và trạng thái giao hàng.</p>
+
+  <div class="table-wrap" v-if="orders.length">
+    <table class="table">
+      <thead>
+        <tr><th>Mã</th><th>Ngày đặt</th><th>Địa chỉ</th><th>Trạng thái</th><th>Sản phẩm</th></tr>
+      </thead>
+      <tbody>
+        <tr v-for="o in orders" :key="o.id">
+          <td class="num">#{{o.id}}</td>
+          <td class="num">{{fmtDate(o.createDate)}}</td>
+          <td>{{o.address}}</td>
+          <td><span class="status" :class="statusClass(o.status)">{{statusLabel(o.status)}}</span></td>
+          <td>
+            <ul style="margin:0;padding-left:18px">
+              <li v-for="d in o.orderDetails" :key="d.id">{{d.product.name}} <span class="muted num">x{{d.quantity}}</span></li>
+            </ul>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty" v-else>Chưa có đơn hàng nào.</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="/js/cart.js"></script>
+<script>
+Vue.createApp({
+  data(){ return { orders: [] } },
+  async mounted(){ this.orders = (await axios.get('/api/orders/my')).data; },
+  methods:{
+    fmt(n){ return new Intl.NumberFormat('vi-VN').format(n)+' đ' },
+    fmtDate(d){ return new Date(d).toLocaleString('vi-VN') },
+    statusLabel(s){ return ({CHO_XAC_NHAN:'Chờ xác nhận', DANG_GIAO:'Đang giao', DA_GIAO:'Đã giao', DA_HUY:'Đã hủy'})[s] || s },
+    statusClass(s){ return ({CHO_XAC_NHAN:'is-active', DANG_GIAO:'is-active', DA_GIAO:'is-good', DA_HUY:'is-bad'})[s] || '' }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

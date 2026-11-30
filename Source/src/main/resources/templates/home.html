@@ -1,0 +1,77 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java6 Shop — Sản phẩm</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-mark">J6</span>Java6 Shop</a>
+    <nav class="primary-nav">
+      <a class="nav-link is-active" href="/">Sản phẩm</a>
+      <a class="nav-link" href="/cart">Giỏ hàng <span class="count num" id="cartCount">0</span></a>
+      <a class="nav-link" href="/order/my" sec:authorize="isAuthenticated()">Đơn hàng</a>
+      <a class="nav-link" href="/account/profile" sec:authorize="isAuthenticated()">Tài khoản</a>
+      <a class="nav-link" href="/admin/products" sec:authorize="hasRole('ADMIN')">Quản trị</a>
+    </nav>
+    <div class="nav-meta">
+      <span class="account-email num" sec:authorize="isAuthenticated()" sec:authentication="name"></span>
+      <a class="btn btn-quiet btn-sm" href="/login" sec:authorize="!isAuthenticated()">Đăng nhập</a>
+      <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+        <button class="btn btn-quiet btn-sm">Đăng xuất</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <div class="catalog">
+    <aside class="filters">
+      <p class="filter-title">Danh mục</p>
+      <div class="filter-list">
+        <a href="/" class="filter-link" th:classappend="${cid==null}? 'is-active'">Tất cả</a>
+        <a th:each="c:${categories}" th:href="@{/(cid=${#strings.trim(c.id)})}" th:text="${c.name}"
+           class="filter-link" th:classappend="${cid!=null and #strings.trim(cid)==#strings.trim(c.id)}? 'is-active'"></a>
+      </div>
+    </aside>
+
+    <section>
+      <div class="spread" style="margin-bottom:20px">
+        <div>
+          <h1 class="page-title">Sản phẩm</h1>
+          <p class="page-sub">Thiết bị và phụ kiện cho công việc hằng ngày</p>
+        </div>
+        <span class="muted small num" th:text="${#lists.size(products)} + ' sản phẩm'"></span>
+      </div>
+
+      <form class="search-row" method="get" action="/">
+        <input class="input" name="q" th:value="${q}" placeholder="Tìm sản phẩm" aria-label="Tìm sản phẩm">
+        <button class="btn btn-secondary">Tìm</button>
+      </form>
+
+      <div class="product-grid">
+        <article class="product-card" th:each="p:${products}">
+          <div class="product-media">
+            <span class="product-code" th:text="${p.category != null ? #strings.trim(p.category.id) : ''}"></span>
+            <img th:src="${p.image}" th:alt="${p.name}" onerror="this.src='/images/fallback.svg'">
+          </div>
+          <div class="product-body">
+            <h2 class="product-name" th:text="${p.name}"></h2>
+            <p class="product-desc" th:if="${p.description}" th:text="${p.description}"></p>
+            <span class="product-price num" th:text="${#numbers.formatDecimal(p.price,0,'COMMA',0,'POINT')} + ' đ'"></span>
+            <div class="product-actions">
+              <a th:href="@{/product/{id}(id=${p.id})}" class="btn btn-secondary btn-sm">Chi tiết</a>
+              <button class="btn btn-accent btn-sm" th:attr="onclick=|addToCart(${p.id},'${p.name}',${p.price},'${p.image}')|">Thêm vào giỏ</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="/js/cart.js"></script>
+</body>
+</html>

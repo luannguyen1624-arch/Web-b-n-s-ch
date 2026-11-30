@@ -1,0 +1,89 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đặt hàng — Java6 Shop</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-mark">J6</span>Java6 Shop</a>
+    <nav class="primary-nav">
+      <a class="nav-link" href="/">Sản phẩm</a>
+      <a class="nav-link is-active" href="/order/checkout">Đặt hàng</a>
+      <a class="nav-link" href="/order/my" sec:authorize="isAuthenticated()">Đơn hàng</a>
+      <a class="nav-link" href="/account/profile" sec:authorize="isAuthenticated()">Tài khoản</a>
+      <a class="nav-link" href="/admin/products" sec:authorize="hasRole('ADMIN')">Quản trị</a>
+    </nav>
+    <div class="nav-meta">
+      <span class="account-email num" sec:authorize="isAuthenticated()" sec:authentication="name"></span>
+      <a class="btn btn-quiet btn-sm" href="/login" sec:authorize="!isAuthenticated()">Đăng nhập</a>
+      <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+        <button class="btn btn-quiet btn-sm">Đăng xuất</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<main class="page" id="app">
+  <h1 class="page-title">Đặt hàng</h1>
+  <p class="page-sub">Địa chỉ nhận hàng và các sản phẩm trong đơn.</p>
+
+  <div v-if="message" class="notice is-good">{{message}}</div>
+
+  <div class="summary">
+    <section class="panel">
+      <div class="panel-head"><h2 class="panel-title">Địa chỉ nhận hàng</h2></div>
+      <div class="field">
+        <label for="address">Địa chỉ</label>
+        <input id="address" class="input" v-model="address" placeholder="Số nhà, đường, quận, thành phố">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-accent" @click="checkout" :disabled="!items.length">Xác nhận đặt hàng</button>
+        <a href="/cart" class="btn btn-secondary">Sửa giỏ hàng</a>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <div class="panel-head"><h2 class="panel-title">Đơn hàng</h2><span class="muted small num">{{items.length}} sản phẩm</span></div>
+      <div v-if="items.length" class="stack">
+        <div class="spread" v-for="it in items" :key="it.productId">
+          <span>{{it.name}}</span>
+          <span class="muted small num">x{{it.quantity}} — {{fmt(it.price*it.quantity)}}</span>
+        </div>
+      </div>
+      <div v-else class="muted small">Giỏ hàng đang trống.</div>
+      <div class="summary-total">
+        <span class="muted">Tổng cộng</span>
+        <strong>{{fmt(total)}}</strong>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="/js/cart.js"></script>
+<script>
+Vue.createApp({
+  data(){ return { items: getCart(), address: '', message: '' } },
+  computed:{ total(){ return this.items.reduce((s,i)=>s+i.price*i.quantity,0) } },
+  methods:{
+    fmt(n){ return new Intl.NumberFormat('vi-VN').format(n)+' đ' },
+    async checkout(){
+      if(!this.address.trim()){ this.message = 'Nhập địa chỉ nhận hàng.'; return; }
+      const res = await axios.post('/api/orders', {
+        address: this.address,
+        items: this.items.map(i=>({productId:i.productId, quantity:i.quantity}))
+      });
+      this.message = 'Đặt hàng thành công. Mã đơn: ' + res.data.id + '.';
+      localStorage.removeItem('cart');
+      this.items = [];
+      renderCartCount();
+    }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

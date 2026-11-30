@@ -1,0 +1,106 @@
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo Assignment Lập trình Java 6</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>90</w:Zoom><w:Compatibility><w:DoNotExpandShiftReturn/></w:Compatibility></w:WordDocument></xml><![endif]-->
+<style>
+@page { size: A4; margin: 72pt 72pt 72pt 72pt; }
+body { font-family: "Times New Roman", serif; font-size: 13pt; line-height: 1.5; }
+h1 { font-size: 20pt; text-align: center; margin-bottom: 6pt; }
+h2 { font-size: 15pt; margin-top: 18pt; margin-bottom: 6pt; }
+h3 { font-size: 13pt; margin-top: 12pt; margin-bottom: 4pt; }
+p { margin: 4pt 0 8pt 0; text-align: justify; }
+table { border-collapse: collapse; width: 100%; font-size: 12pt; margin: 8pt 0; }
+th, td { border: 1px solid #666; padding: 5pt 7pt; vertical-align: top; }
+th { background: #eee; text-align: left; }
+code, pre { font-family: Consolas, monospace; font-size: 11pt; }
+.small { font-size: 11pt; color: #555; }
+</style>
+</head>
+<body>
+
+<h1>BÁO CÁO ASSIGNMENT<br>LẬP TRÌNH JAVA 6</h1>
+<p style="text-align:center" class="small">Website bán hàng – Spring Boot RESTful Web API, Spring Security, Thymeleaf, VueJS/Axios, SQL Server</p>
+<p style="text-align:center" class="small">Mã môn: SOF3062 &nbsp; | &nbsp; Trọng số: 60% &nbsp; | &nbsp; Người điều phối: TramTH</p>
+
+<h2>1. Mục tiêu và phạm vi</h2>
+<p>Bài làm xây dựng website bán hàng phục vụ hai nhóm đối tượng: khách mua hàng và người quản trị. Ứng dụng đáp ứng đầy đủ các nhóm yêu cầu 1.1–1.4 của đề assignment: liệt kê/chi tiết hàng hóa, giỏ hàng, đặt hàng, quản lý đơn cá nhân, quản lý tài khoản cá nhân, quản lý hàng hóa – người dùng – đơn hàng, và bảo mật theo vai trò.</p>
+
+<h2>2. Công nghệ sử dụng</h2>
+<table>
+<tr><th>Thành phần</th><th>Công nghệ</th></tr>
+<tr><td>Backend</td><td>Spring Boot 3.3.5, Spring MVC, Spring Data JPA, Spring Security</td></tr>
+<tr><td>Giao diện phía server</td><td>Thymeleaf + Thymeleaf Extras Spring Security 6</td></tr>
+<tr><td>REST API + client</td><td>Spring REST Controller, Vue 3, Axios (CDN)</td></tr>
+<tr><td>Cơ sở dữ liệu</td><td>SQL Server, mssql-jdbc, Hibernate ORM 6</td></tr>
+<tr><td>Bảo mật</td><td>Form login, BCryptPasswordEncoder, phân quyền ROLE_USER / ROLE_ADMIN</td></tr>
+<tr><td>Build</td><td>Maven 3.9+, JDK 17+ (kiểm tra trên JDK 25)</td></tr>
+</table>
+
+<h2>3. Cơ sở dữ liệu</h2>
+<p>Script <code>Database/database.sql</code> tạo CSDL <code>SOF3062_Assignment</code> và có thể chạy lại nhiều lần để reset dữ liệu mẫu. Các bảng:</p>
+<table>
+<tr><th>Bảng</th><th>Vai trò</th></tr>
+<tr><td>Roles, Authorities, Accounts</td><td>Tài khoản, vai trò USER/ADMIN, trạng thái kích hoạt</td></tr>
+<tr><td>Categories, Products</td><td>Danh mục và hàng hóa</td></tr>
+<tr><td>Orders, OrderDetails</td><td>Đơn đặt hàng và chi tiết đơn</td></tr>
+</table>
+<p>Dữ liệu mẫu gồm 3 tài khoản, 3 danh mục và 6 sản phẩm. Mật khẩu được lưu dưới dạng BCrypt của chuỗi <code>123</code>.</p>
+
+<h2>4. Chức năng đã triển khai</h2>
+<h3>4.1. Phục vụ khách mua hàng</h3>
+<ul>
+<li>Trang chủ <code>/</code>: liệt kê hàng hóa, lọc theo danh mục, tìm kiếm theo tên. Dùng Thymeleaf để hỗ trợ SEO.</li>
+<li>Chi tiết hàng hóa <code>/product/{id}</code>: thông tin sản phẩm, giá, mô tả, nút thêm giỏ.</li>
+<li>Giỏ hàng <code>/cart</code>: lưu bằng localStorage, tăng/giảm số lượng, xóa sản phẩm, hiển thị tổng tiền.</li>
+<li>Đặt hàng <code>/order/checkout</code>: gửi đơn qua <code>POST /api/orders</code>, yêu cầu đăng nhập.</li>
+<li>Đơn hàng cá nhân <code>/order/my</code>: liệt kê đơn của chính người dùng, kèm chi tiết và trạng thái.</li>
+<li>Tài khoản cá nhân <code>/account/profile</code>: cập nhật họ tên, email, ảnh đại diện và đổi mật khẩu.</li>
+</ul>
+
+<h3>4.2. Phục vụ quản trị</h3>
+<ul>
+<li><code>/admin/products</code>: thêm, sửa, xóa sản phẩm; chọn danh mục; cập nhật giá, ảnh, mô tả.</li>
+<li><code>/admin/users</code>: thêm/sửa/xóa người dùng, gán USER hoặc ADMIN, khóa/mở khóa tài khoản. Việc đổi vai trò được đồng bộ với bảng Authorities.</li>
+<li><code>/admin/orders</code>: xem tất cả đơn hàng và cập nhật trạng thái: CHO_XAC_NHAN, DANG_GIAO, DA_GIAO, DA_HUY.</li>
+</ul>
+
+<h3>4.3. Bảo mật</h3>
+<p>Ứng dụng dùng Spring Security với form login tại <code>/login</code> và đăng xuất tại <code>/logout</code>. Mật khẩu được mã hóa BCrypt. Các đường dẫn <code>/order/**</code>, <code>/account/**</code>, <code>/api/orders/**</code>, <code>/api/account/**</code> yêu cầu người dùng đã đăng nhập; <code>/admin/**</code> và <code>/api/admin/**</code> yêu cầu vai trò ADMIN. Truy cập sai quyền trả mã 403; chưa đăng nhập bị chuyển về trang đăng nhập.</p>
+
+<h3>4.4. Công nghệ theo yêu cầu</h3>
+<p>Liệt kê và chi tiết hàng hóa được render phía server bằng Thymeleaf để thân thiện SEO. Các thao tác giỏ hàng, đặt hàng, quản lý tài khoản và quản trị dùng REST API kết hợp VueJS/Axios.</p>
+
+<h2>5. Hướng dẫn cài đặt và chạy</h2>
+<pre>sqlcmd -S localhost,1433 -U sa -P solo -C -f 65001 -i "D:\FPT POLY\SOF3062\Assignment\Database\database.sql"
+
+cd "D:\FPT POLY\SOF3062\Assignment\Source"
+mvn spring-boot:run
+# mở http://localhost:8080</pre>
+
+<h3>Tài khoản thử</h3>
+<table>
+<tr><th>Username</th><th>Password</th><th>Vai trò</th></tr>
+<tr><td>user@gmail.com</td><td>123</td><td>USER</td></tr>
+<tr><td>admin@gmail.com</td><td>123</td><td>ADMIN</td></tr>
+<tr><td>both@gmail.com</td><td>123</td><td>USER + ADMIN</td></tr>
+</table>
+
+<h2>6. Kiểm tra đã thực hiện</h2>
+<ul>
+<li>Biên dịch Maven: <code>mvn -q -DskipTests compile</code> thành công.</li>
+<li>Khởi động Spring Boot với SQL Server thành công trên cổng 8080.</li>
+<li>Kiểm tra API công khai <code>/api/products</code> trả 6 sản phẩm.</li>
+<li>Đăng nhập USER: xem profile, xem/đặt đơn hàng thành công; truy cập API admin bị từ chối 403.</li>
+<li>Đăng nhập ADMIN: truy cập trang quản trị và API quản trị thành công; tạo sản phẩm mới thành công.</li>
+<li>Kiểm tra các trang Thymeleaf: chủ, giỏ hàng, chi tiết sản phẩm, trang quản trị đều trả 200.</li>
+<li>Kiểm tra giao diện sau khi áp unslop: tất cả trang khách và quản trị dùng stylesheet nội bộ, không còn phần tử Bootstrap; lọc danh mục và tìm kiếm vẫn hoạt động.</li>
+</ul>
+
+<h2>7. Kết luận</h2>
+<p>Ứng dụng đã đáp ứng các yêu cầu cốt lõi của assignment ở mức A (1.1–1.4): có đủ chức năng cho khách và quản trị, bảo mật theo vai trò, đồng thời sử dụng đúng các công nghệ được yêu cầu. Giao diện đã được tinh chỉnh theo quy trình unslop: bỏ Bootstrap, dùng hệ thống spacing, typography và màu sắc nội bộ; trang khách có lưới sản phẩm với nhãn mã danh mục, trang quản trị dùng shell sidebar cùng bảng số liệu và trạng thái đơn hàng. Ảnh sản phẩm được thay bằng ảnh cụ thể theo từng mặt hàng, kèm ảnh fallback nội bộ.</p>
+
+<p class="small">Tài liệu được tạo cho bài nộp SOF3062 Assignment. File <code>BaoCao.doc</code> ở định dạng Word-compatible HTML.</p>
+
+</body>
+</html>

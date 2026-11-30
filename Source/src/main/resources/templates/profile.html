@@ -1,0 +1,80 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản — Java6 Shop</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/"><span class="brand-mark">J6</span>Java6 Shop</a>
+    <nav class="primary-nav">
+      <a class="nav-link" href="/">Sản phẩm</a>
+      <a class="nav-link" href="/cart">Giỏ hàng <span class="count num" id="cartCount">0</span></a>
+      <a class="nav-link" href="/order/my">Đơn hàng</a>
+      <a class="nav-link is-active" href="/account/profile">Tài khoản</a>
+      <a class="nav-link" href="/admin/products" sec:authorize="hasRole('ADMIN')">Quản trị</a>
+    </nav>
+    <div class="nav-meta">
+      <span class="account-email num" sec:authorize="isAuthenticated()" sec:authentication="name"></span>
+      <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+        <button class="btn btn-quiet btn-sm">Đăng xuất</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<main class="page" id="app" style="max-width:760px">
+  <h1 class="page-title">Tài khoản cá nhân</h1>
+  <p class="page-sub">Cập nhật thông tin và mật khẩu đăng nhập.</p>
+
+  <div v-if="msg" class="notice is-good">{{msg}}</div>
+  <div v-if="error" class="notice">{{error}}</div>
+
+  <section class="panel">
+    <div class="panel-head"><h2 class="panel-title">Thông tin</h2></div>
+    <div class="field">
+      <label for="username">Username</label>
+      <input id="username" class="input mono" v-model="u.username" disabled>
+    </div>
+    <div class="field" style="margin-top:16px">
+      <label for="fullname">Họ tên</label>
+      <input id="fullname" class="input" v-model="u.fullname">
+    </div>
+    <div class="field" style="margin-top:16px">
+      <label for="email">Email</label>
+      <input id="email" class="input" type="email" v-model="u.email">
+    </div>
+    <div class="field" style="margin-top:16px">
+      <label for="password">Mật khẩu mới</label>
+      <input id="password" class="input" type="password" v-model="u.newPassword" placeholder="Để trống nếu không đổi">
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-accent" @click="save">Cập nhật tài khoản</button>
+      <a href="/order/my" class="btn btn-secondary">Xem đơn hàng</a>
+    </div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script src="/js/cart.js"></script>
+<script>
+Vue.createApp({
+  data(){ return { u:{}, msg:'', error:'' } },
+  async mounted(){ this.u = (await axios.get('/api/account/profile')).data; },
+  methods:{
+    async save(){
+      try {
+        this.u = (await axios.put('/api/account/profile', this.u)).data;
+        this.u.newPassword = '';
+        this.msg = 'Đã cập nhật tài khoản.';
+        this.error = '';
+      } catch(e){ this.error = 'Không cập nhật được tài khoản.'; this.msg = ''; }
+    }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>

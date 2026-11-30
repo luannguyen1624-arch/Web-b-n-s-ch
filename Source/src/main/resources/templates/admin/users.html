@@ -1,0 +1,122 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Người dùng — Quản trị Java6 Shop</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <a class="brand" href="/"><span class="brand-mark">J6</span>Java6 Shop</a>
+    <p class="admin-nav-title">Quản lý</p>
+    <nav class="admin-nav">
+      <a class="admin-nav-link" href="/admin/products">Sản phẩm</a>
+      <a class="admin-nav-link" href="/admin/orders">Đơn hàng</a>
+      <a class="admin-nav-link is-active" href="/admin/users">Người dùng</a>
+    </nav>
+    <p class="admin-brand-note" style="margin-top:32px">Vai trò USER và ADMIN được đồng bộ khi lưu.</p>
+  </aside>
+
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <span class="muted small">Tài khoản và vai trò</span>
+      <div class="nav-meta">
+        <span class="account-email num" sec:authorize="isAuthenticated()" sec:authentication="name"></span>
+        <a class="btn btn-quiet btn-sm" href="/">Về cửa hàng</a>
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()">
+          <button class="btn btn-quiet btn-sm">Đăng xuất</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="admin-content" id="app">
+      <h1 class="page-title">Người dùng</h1>
+      <p class="page-sub">Quản lý tài khoản khách hàng và quản trị viên.</p>
+
+      <div v-if="error" class="notice">{{error}}</div>
+
+      <section class="panel">
+        <div class="panel-head"><h2 class="panel-title">Thêm người dùng</h2></div>
+        <div class="form-grid">
+          <div class="field"><label for="newUsername">Username / email</label><input id="newUsername" class="input" v-model="f.username" placeholder="email@example.com"></div>
+          <div class="field"><label for="newPassword">Mật khẩu</label><input id="newPassword" class="input" type="password" v-model="f.password" placeholder="Mật khẩu"></div>
+          <div class="field"><label for="newFullname">Họ tên</label><input id="newFullname" class="input" v-model="f.fullname" placeholder="Họ tên"></div>
+          <div class="field"><label for="newEmail">Email</label><input id="newEmail" class="input" type="email" v-model="f.email" placeholder="Email"></div>
+          <label class="check" for="newAdmin"><input id="newAdmin" type="checkbox" v-model="f.admin"> Quản trị viên</label>
+        </div>
+        <div class="form-actions"><button class="btn btn-accent" @click="create">Thêm người dùng</button></div>
+      </section>
+
+      <section class="section">
+        <div class="spread" style="margin-bottom:12px">
+          <h2 class="panel-title">Danh sách</h2>
+          <span class="muted small num">{{items.length}} tài khoản</span>
+        </div>
+        <div class="table-wrap" v-if="items.length">
+          <table class="table">
+            <thead><tr><th>Username</th><th>Họ tên</th><th>Email</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
+            <tbody>
+              <tr v-for="u in items" :key="u.username">
+                <td class="mono">{{u.username}}</td>
+                <td><input class="input" style="min-height:32px" v-model="u.fullname" :aria-label="'Họ tên ' + u.username"></td>
+                <td><input class="input" style="min-height:32px" v-model="u.email" :aria-label="'Email ' + u.username"></td>
+                <td>
+                  <select class="select" style="min-height:32px" v-model="u.admin" :aria-label="'Vai trò ' + u.username">
+                    <option :value="false">USER</option>
+                    <option :value="true">ADMIN</option>
+                  </select>
+                </td>
+                <td><label class="check" style="min-height:32px"><input type="checkbox" v-model="u.activated"> Active</label></td>
+                <td><div class="cell-actions">
+                  <button class="btn btn-secondary btn-sm" @click="save(u)">Lưu</button>
+                  <button class="btn btn-danger btn-sm" @click="remove(u)">Xóa</button>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="empty" v-else>Chưa có tài khoản nào.</div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+<script>
+const empty = () => ({username:'', password:'', fullname:'', email:'', admin:false});
+Vue.createApp({
+  data(){ return { items:[], f:empty(), error:'' } },
+  async mounted(){ await this.load(); },
+  methods:{
+    async load(){
+      try { this.items = (await axios.get('/api/admin/users')).data; this.error = ''; }
+      catch(e){ this.error = 'Không tải được danh sách người dùng.'; }
+    },
+    async create(){
+      try {
+        await axios.post('/api/admin/users', this.f);
+        this.f = empty();
+        this.error = '';
+        await this.load();
+      } catch(e){ this.error = e.response?.data?.message || 'Không thêm được người dùng.'; }
+    },
+    async save(u){
+      try {
+        await axios.put('/api/admin/users/' + encodeURIComponent(u.username), u);
+        await this.load();
+      } catch(e){ this.error = 'Không lưu được ' + u.username + '.'; }
+    },
+    async remove(u){
+      if(!confirm('Xóa người dùng ' + u.username + '?')) return;
+      try {
+        await axios.delete('/api/admin/users/' + encodeURIComponent(u.username));
+        await this.load();
+      } catch(e){ this.error = 'Không xóa được ' + u.username + '. Tài khoản này có thể còn đơn hàng.'; }
+    }
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
